@@ -4,7 +4,7 @@ uvicorn
 opencv-python>=4.12.0.88
 mlx-lm==0.24.0
 mlx-audio
-pipecat-ai[openai,deepgram,rime,silero,mlx-whisper]>=0.0.76
+pipecat-ai[openai,deepgram,rime,silero,mlx-whisper,local-smart-turn-v3]>=0.0.85
 aiortc
 nltk
 

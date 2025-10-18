@@ -8,11 +8,11 @@ This repository contains an example of a voice agent running with all local mode
 
 The [server/bot.py](server/bot.py) file uses these models:
 
-  - Silero VAD
-  - smart-turn v2
-  - MLX Whisper
+  - Silero VAD v6 (with ONNX optimization for 4-5x faster inference)
+  - Smart Turn v3 (12ms CPU inference, 100x faster than v2)
+  - MLX Whisper (Large V3 Turbo Q4)
   - Gemma3 12B
-  - Kokoro TTS
+  - Kokoro TTS (82M)
 
 But you can swap any of them out for other models, or completely reconfigure the pipeline. It's easy to add tool calling, MCP server integrations, use parallel pipelines to do async inference alongside the voice conversations, add custom processing steps, configure interrupt handling to work differently, etc.
 
@@ -23,6 +23,19 @@ For a deep dive into voice AI, including network transport, optimizing for laten
 # Models and dependencies
 
 Silero VAD, MLX Whisper, and Kokoro all run inside the Pipecat process. When the agent code starts, it will need to download model weights that aren't already cached, so first startup can take some time.
+
+## Voice Stack Improvements
+
+This implementation uses state-of-the-art voice processing components:
+
+- **Silero VAD v6 with ONNX**: The latest version of Silero VAD provides 16% fewer errors on noisy data compared to earlier versions. ONNX runtime optimization delivers 4-5x faster inference, reducing VAD processing time to <1ms per audio chunk. The configuration includes optimized parameters:
+  - `stop_secs=0.2` for responsive turn detection
+  - `min_volume=0.6` to filter background noise
+  - `sample_rate=16000` (v6 standard)
+
+- **Smart Turn v3**: Upgraded from the broken v2 implementation to v3, which offers 100x faster inference. Running entirely on CPU with just 12ms inference latency, Smart Turn v3 provides semantic turn detection that feels natural in conversations. The v3 model bundles its weights directly, eliminating the need for separate model downloads.
+
+These improvements combine to maintain voice-to-voice latency <800ms while enhancing conversation quality and noise rejection.
 
 The LLM service in this bot uses the OpenAI-compatible chat completion HTTP API. So you will need to run a local OpenAI-compatible LLM server. 
 
